@@ -1,54 +1,38 @@
-import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
-  static const USERS_KEY = "USERS_LIST";
   static const LOGGED_IN_USER = "LOGGED_IN_USER";
+  static const OTP_METHOD = "OTP_METHOD";
 
-  static Future<List<Map<String, dynamic>>> _getUsers() async {
+  static Future<void>login(String identity)async {
     final prefs = await SharedPreferences.getInstance();
-    final data = prefs.getString(USERS_KEY);
-    if (data == null) return [];
-    return List<Map<String, dynamic>>.from(jsonDecode(data));
+    await prefs.setString(LOGGED_IN_USER, identity);
   }
 
-  static Future<void> _saveUsers(List<Map<String, dynamic>> users) async {
+  static Future<void>logout() async{
     final prefs = await SharedPreferences.getInstance();
-    prefs.setString(USERS_KEY, jsonEncode(users));
+    await prefs.remove(LOGGED_IN_USER);
+    await prefs.remove(OTP_METHOD);
   }
 
-  static Future<bool> register(String u, String p) async {
-    final users = await _getUsers();
-    if (users.any((e) => e['username'] == u)) return false;
-    users.add({"username": u, "password": p});
-    await _saveUsers(users);
-    return true;
-  }
-
-  static Future<bool> login(String u, String p) async {
-    final users = await _getUsers();
-    bool ok = users.any((e) => e['username'] == u && e['password'] == p);
-    if (ok) {
-      final prefs = await SharedPreferences.getInstance();
-      prefs.setString(LOGGED_IN_USER, u);
-    }
-    return ok;
-  }
-
-  static Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    prefs.remove(LOGGED_IN_USER);
-  }
-
-
-  static Future<bool> isLoggedIn() async {
+  static Future<bool>isLoggedIn()async{
     final prefs = await SharedPreferences.getInstance();
     return prefs.containsKey(LOGGED_IN_USER);
   }
 
-  static Future<String?> getLoggedInUser() async {
+  static Future<String?>getLoggedInUser()async{
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(LOGGED_IN_USER);
-
   }
+
+  //OTP METHOD
+static Future<void>saveOtpMethod(String method)async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(OTP_METHOD, method);
+}
+
+static Future<String?>getOtpMethod()async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getString(OTP_METHOD);
+ }
 }
