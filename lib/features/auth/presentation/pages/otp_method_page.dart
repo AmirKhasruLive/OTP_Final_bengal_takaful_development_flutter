@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/utils/app_language.dart';
 import '../../data/auth_service.dart';
 import 'otp_verify_page.dart';
 
@@ -12,37 +14,23 @@ class OtpMethodPage extends StatefulWidget {
 class _OtpMethodPageState extends State<OtpMethodPage> {
   String selectedMethod = "PHONE";
 
-  final TextEditingController phoneCtrl = TextEditingController();
-  final TextEditingController emailCtrl = TextEditingController();
+  // 👉 In real project these should come from API
+  final String phoneNumber = "01712345778";
+  final String email = "amir@gmail.com";
 
-  @override
-  void dispose() {
-    phoneCtrl.dispose();
-    emailCtrl.dispose();
-    super.dispose();
+  String _maskPhone(String phone) {
+    return "${phone.substring(0, 3)}*****${phone.substring(phone.length - 3)}";
+  }
+
+  String _maskEmail(String email) {
+    final parts = email.split("@");
+    final name = parts[0];
+    final domain = parts[1];
+
+    return "${name.substring(0, 4)}@******.${domain.split('.').last}";
   }
 
   void _sendOtp() async {
-    if (selectedMethod == "PHONE") {
-      if (phoneCtrl.text.trim().length != 10) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Enter valid Bangladeshi number")),
-        );
-        return;
-      }
-
-      await AuthService.login("+880${phoneCtrl.text.trim()}");
-    } else {
-      if (!emailCtrl.text.contains("@")) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Enter valid Email")),
-        );
-        return;
-      }
-
-      await AuthService.login(emailCtrl.text.trim());
-    }
-
     await AuthService.saveOtpMethod(selectedMethod);
 
     Navigator.push(
@@ -51,81 +39,80 @@ class _OtpMethodPageState extends State<OtpMethodPage> {
     );
   }
 
-  Widget _toggleButton(String title, String value) {
-    final bool active = selectedMethod == value;
+  Widget _optionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String value,
+  }) {
+    final bool isSelected = selectedMethod == value;
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => selectedMethod = value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          height: 45,
-          decoration: BoxDecoration(
-            color: active ? const Color(0xFF0B4F2F) : Colors.grey.shade200,
-            borderRadius: BorderRadius.circular(30),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            title,
-            style: TextStyle(
-              color: active ? Colors.white : Colors.black87,
-              fontWeight: FontWeight.w600,
-            ),
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedMethod = value;
+        });
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 18),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF0B4F2F)
+                : Colors.grey.shade300,
+            width: 1.2,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _phoneField() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Text(
-            "+880",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: const Color(0xFF0B4F2F),
+              size: 28,
             ),
-          ),
-          const SizedBox(width: 8),
-          const VerticalDivider(width: 1),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: phoneCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 10,
-              decoration: const InputDecoration(
-                counterText: "",
-                hintText: "1XXXXXXXXX",
-                border: InputBorder.none,
+            const SizedBox(width: 18),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _emailField() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: TextField(
-        controller: emailCtrl,
-        keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(
-          hintText: "example@email.com",
-          border: InputBorder.none,
+            if (isSelected)
+              const CircleAvatar(
+                radius: 14,
+                backgroundColor: Color(0xFF0B4F2F),
+                child: Icon(
+                  Icons.check,
+                  size: 16,
+                  color: Colors.white,
+                ),
+              )
+            else
+              const Icon(
+                Icons.chevron_right,
+                color: Colors.grey,
+              ),
+          ],
         ),
       ),
     );
@@ -133,90 +120,96 @@ class _OtpMethodPageState extends State<OtpMethodPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+    final s = context.watch<AppLanguage>().strings;
 
-                // ICON
-                const Icon(
-                  Icons.verified_user,
-                  size: 70,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF6F7FB),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+
+              const SizedBox(height: 30),
+
+              /// ICON
+              Container(
+                height: 90,
+                width: 90,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0B4F2F).withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.message,
+                  size: 45,
                   color: Color(0xFF0B4F2F),
                 ),
+              ),
 
-                const SizedBox(height: 20),
+              const SizedBox(height: 30),
 
-                // TOGGLE
-                Row(
-                  children: [
-                    _toggleButton("Phone", "PHONE"),
-                    const SizedBox(width: 12),
-                    _toggleButton("Email", "EMAIL"),
-                  ],
+              const Text(
+                "Select Method",
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
 
-                const SizedBox(height: 30),
+              const SizedBox(height: 8),
 
-                const Text(
-                  "Enter Information",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+              const Text(
+                "Please choose where you'd like to receive your One-Time Password",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey),
+              ),
+
+              const SizedBox(height: 35),
+
+              /// PHONE OPTION
+              _optionTile(
+                icon: Icons.sms_outlined,
+                title: "Send to my SMS",
+                subtitle: _maskPhone(phoneNumber),
+                value: "PHONE",
+              ),
+
+              /// EMAIL OPTION
+              _optionTile(
+                icon: Icons.email_outlined,
+                title: "Send to my Email",
+                subtitle: _maskEmail(email),
+                value: "EMAIL",
+              ),
+
+              const Spacer(),
+
+              /// SEND BUTTON
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: _sendOtp,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0B4F2F),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                  ),
+                  child: const Text(
+                    "Send OTP",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 20),
-
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: selectedMethod == "PHONE"
-                      ? _phoneField()
-                      : _emailField(),
-                ),
-
-                const SizedBox(height: 30),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: _sendOtp,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0B4F2F),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                    ),
-                    child: const Text(
-                      "Send Code",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              const SizedBox(height: 25),
+            ],
           ),
         ),
       ),
