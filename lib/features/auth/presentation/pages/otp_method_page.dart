@@ -1,150 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../../core/utils/app_language.dart';
 import '../../data/auth_service.dart';
 import 'otp_verify_page.dart';
 
 class OtpMethodPage extends StatefulWidget {
-  const OtpMethodPage({super.key});
+  const OtpMethodPage({Key? key}) : super(key: key);
 
   @override
   State<OtpMethodPage> createState() => _OtpMethodPageState();
 }
 
 class _OtpMethodPageState extends State<OtpMethodPage> {
-  String selectedMethod = "PHONE";
+  int selectedIndex = 0; // 0 = PHONE, 1 = EMAIL
 
-  // 👉 In real project these should come from API
-  final String phoneNumber = "01712345778";
-  final String email = "amir@gmail.com";
+  Future<void> _sendOtp() async {
+    String method = selectedIndex == 0 ? "PHONE" : "EMAIL";
 
-  String _maskPhone(String phone) {
-    return "${phone.substring(0, 3)}*****${phone.substring(phone.length - 3)}";
-  }
-
-  String _maskEmail(String email) {
-    final parts = email.split("@");
-    final name = parts[0];
-    final domain = parts[1];
-
-    return "${name.substring(0, 4)}@******.${domain.split('.').last}";
-  }
-
-  void _sendOtp() async {
-    await AuthService.saveOtpMethod(selectedMethod);
+    // ✅ SAVE SELECTED METHOD
+    await AuthService.saveOtpMethod(method);
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const OtpVerifyPage()),
-    );
-  }
-
-  Widget _optionTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String value,
-  }) {
-    final bool isSelected = selectedMethod == value;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedMethod = value;
-        });
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 18),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF0B4F2F)
-                : Colors.grey.shade300,
-            width: 1.2,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: const Color(0xFF0B4F2F),
-              size: 28,
-            ),
-            const SizedBox(width: 18),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            if (isSelected)
-              const CircleAvatar(
-                radius: 14,
-                backgroundColor: Color(0xFF0B4F2F),
-                child: Icon(
-                  Icons.check,
-                  size: 16,
-                  color: Colors.white,
-                ),
-              )
-            else
-              const Icon(
-                Icons.chevron_right,
-                color: Colors.grey,
-              ),
-          ],
-        ),
+      MaterialPageRoute(
+        builder: (_) => const OtpVerifyPage(),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = context.watch<AppLanguage>().strings;
-
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7FB),
+      backgroundColor: const Color(0xFFF5F6FA),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             children: [
 
-              const SizedBox(height: 30),
+              const SizedBox(height: 20),
 
-              /// ICON
-              Container(
-                height: 90,
-                width: 90,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0B4F2F).withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.message,
-                  size: 45,
-                  color: Color(0xFF0B4F2F),
-                ),
+              Image.asset(
+                "assets/images/OTP.png",
+                height: 180,
+                fit: BoxFit.contain,
               ),
 
               const SizedBox(height: 30),
@@ -162,55 +59,124 @@ class _OtpMethodPageState extends State<OtpMethodPage> {
               const Text(
                 "Please choose where you'd like to receive your One-Time Password",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 14,
+                ),
               ),
 
-              const SizedBox(height: 35),
+              const SizedBox(height: 30),
 
-              /// PHONE OPTION
-              _optionTile(
+              _buildOptionCard(
+                index: 0,
                 icon: Icons.sms_outlined,
-                title: "Send to my SMS",
-                subtitle: _maskPhone(phoneNumber),
-                value: "PHONE",
+                title: "Send to my Mobile",
+                subtitle: "017*****778",
               ),
 
-              /// EMAIL OPTION
-              _optionTile(
+              const SizedBox(height: 16),
+
+              _buildOptionCard(
+                index: 1,
                 icon: Icons.email_outlined,
                 title: "Send to my Email",
-                subtitle: _maskEmail(email),
-                value: "EMAIL",
+                subtitle: "amir@******.com",
               ),
 
               const Spacer(),
 
-              /// SEND BUTTON
               SizedBox(
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: _sendOtp,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0B4F2F),
+                    backgroundColor: const Color(0xFF0F5A36),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
+                  onPressed: _sendOtp,
                   child: const Text(
                     "Send OTP",
                     style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOptionCard({
+    required int index,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    bool isSelected = selectedIndex == index;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedIndex = index;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF0F5A36)
+                : Colors.grey.shade300,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: const Color(0xFF0F5A36),
+              size: 28,
+            ),
+            const SizedBox(width: 15),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: Colors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            if (isSelected)
+              const Icon(
+                Icons.check_circle,
+                color: Color(0xFF0F5A36),
+              ),
+          ],
         ),
       ),
     );

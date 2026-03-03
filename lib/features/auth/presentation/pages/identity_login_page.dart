@@ -35,62 +35,109 @@ class _IdentityLoginPageState extends State<IdentityLoginPage> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppLanguage>().strings;
+    final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+
+              //Mosque Image (Top Center)
+              const SizedBox(height: 30),
+
+              Center(
+                child: Image.asset(
+                  "assets/images/mosque.png",
+                  height: 180,
+                  fit: BoxFit.contain,
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              // Title
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Text(
                   "Sign in with your Identity Number to continue",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                   textAlign: TextAlign.center,
                 ),
+              ),
 
-                const SizedBox(height: 25),
+              const SizedBox(height: 25),
 
-                SizedBox(
+              // Identity Field (75% width)
+              Center(
+                child: SizedBox(
+                  width: width * 0.75,
                   height: 60,
                   child: TextField(
                     controller: identityCtrl,
                     decoration: InputDecoration(
                       labelText: "Identity Number",
                       hintText: "Enter your unique ID here",
+                      filled: true,
+                      fillColor: Colors.grey.shade100,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 18),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 12),
+              const SizedBox(height: 15),
 
-                const Text(
+              //Sub Text
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: Text(
                   "You can use your Policy Number, Agent Code or Employee ID to log in",
-                  style: TextStyle(color: Colors.grey),
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 13,
+                  ),
                   textAlign: TextAlign.center,
                 ),
+              ),
 
-                const SizedBox(height: 28),
+              const SizedBox(height: 30),
 
-                SizedBox(
-                  width: 160,
-                  height: 40,
-                  child: ElevatedButton(
-                    onPressed: _proceed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0B4F2F),
+              //Premium Login Button
+              SizedBox(
+                width: width * 0.45,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: _proceed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0B4F2F),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
                     ),
-                    child: const Text("Login",
-                        style: TextStyle(color: Colors.white)),
+                    elevation: 6,
+                  ),
+                  child: const Text(
+                    "Login",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              const SizedBox(height: 40),
+            ],
           ),
         ),
       ),
